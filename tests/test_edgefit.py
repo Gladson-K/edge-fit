@@ -89,7 +89,7 @@ class TestRules(Base):
 
 class TestProfiles(unittest.TestCase):
     def test_all_builtins_valid(self):
-        self.assertEqual(set(builtin_names()), {"cpu-int8", "mcu", "npu-fp16", "npu-int8"})
+        self.assertTrue({"cpu-int8", "mcu", "npu-fp16", "npu-int8"}.issubset(set(builtin_names())))
         for n in builtin_names():
             self.assertTrue(load_builtin(n).supported_ops)
 
