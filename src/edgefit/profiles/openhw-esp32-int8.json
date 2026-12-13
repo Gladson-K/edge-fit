@@ -1,0 +1,18 @@
+{
+  "extends": "mcu",
+  "name": "openhw-esp32-int8",
+  "description": "ESP32-S3 class dual-core MCU with vector int8 and PSRAM (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "Espressif ESP32-S3 (Xtensa LX7 / PSRAM)",
+  "precision": "int8",
+  "peak_tops": 0.0005,
+  "max_model_mb": 8,
+  "max_rank": 4,
+  "power_budget_uw": 500000,
+  "memory_kb": 8192,
+  "clock_hz": 240000000,
+  "macs_per_cycle": 2,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Use ESP-DL / TFLite Micro for the real toolchain."
+}

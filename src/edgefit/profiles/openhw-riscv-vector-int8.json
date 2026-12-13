@@ -1,0 +1,18 @@
+{
+  "extends": "cpu-int8",
+  "name": "openhw-riscv-vector-int8",
+  "description": "RISC-V Vector (RVV 1.0) application-class SoC with int8 kernels (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "RISC-V RV64GCV SoC (e.g. SiFive X280 class)",
+  "precision": "int8",
+  "peak_tops": 0.2,
+  "max_model_mb": 4096,
+  "max_rank": 8,
+  "power_budget_uw": 1000000,
+  "memory_kb": 4194304,
+  "clock_hz": 1000000000,
+  "macs_per_cycle": 32,
+  "supported_dtypes": ["int8", "int16", "int32", "float16", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Requires an RVV-aware kernel library."
+}

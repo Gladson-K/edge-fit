@@ -1,0 +1,18 @@
+{
+  "extends": "npu-int8",
+  "name": "openhw-k210-int8",
+  "description": "Kendryte K210 RISC-V SoC with KPU int8 accelerator (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "Kendryte K210 (dual RV64 + KPU, 6 MB SRAM)",
+  "precision": "int8",
+  "peak_tops": 0.5,
+  "max_model_mb": 6,
+  "max_rank": 4,
+  "power_budget_uw": 300000,
+  "memory_kb": 6144,
+  "clock_hz": 400000000,
+  "macs_per_cycle": 64,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. KPU op coverage is narrower than the CPU path."
+}

@@ -1,0 +1,18 @@
+{
+  "extends": "cpu-int8",
+  "name": "openhw-fpga-int4",
+  "description": "Open FPGA with packed int4 DSP kernels for aggressive weight compression (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "Open FPGA (LiteX / Yosys / nextpnr flow)",
+  "precision": "int4",
+  "peak_tops": 0.02,
+  "max_model_mb": 32,
+  "max_rank": 6,
+  "power_budget_uw": 750000,
+  "memory_kb": 32768,
+  "clock_hz": 100000000,
+  "macs_per_cycle": 16,
+  "supported_dtypes": ["int4", "int8", "int16", "int32"],
+  "verified": false,
+  "notes": "Estimate only. int4 packing needs a custom datapath."
+}

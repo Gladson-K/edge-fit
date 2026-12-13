@@ -4,13 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "edgefit"
-version = "1.0.0"
-description = "Pre-flight deployability analysis for edge AI (ONNX) models"
+version = "1.1.0.dev0"
+description = "Pre-flight deployability analysis, quantization and profiling for edge AI (ONNX) models"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 dependencies = ["onnx>=1.14", "numpy>=1.23"]
-keywords = ["onnx", "edge-ai", "npu", "quantization", "deployment", "tinyml"]
+keywords = ["onnx", "edge-ai", "npu", "quantization", "profiling", "deployment", "tinyml", "open-hardware"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+quant = ["onnxruntime>=1.17", "onnxconverter-common>=1.13"]
+torch = ["torch>=2.0", "safetensors>=0.4", "onnxscript>=0.1"]
+tf = ["tensorflow>=2.14", "tf2onnx>=1.16"]
+dev = ["onnxruntime>=1.17", "onnxconverter-common>=1.13", "ruff>=0.4"]
 
 [project.scripts]
 edgefit = "edgefit.cli:entry"
@@ -20,3 +31,12 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 edgefit = ["profiles/*.json"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py39"
+
+[tool.ruff.lint]
+# Match the existing codebase style: py3.9 typing generics and broad
+# exception handling in defensive parsers are intentional.
+select = ["E9", "F"]

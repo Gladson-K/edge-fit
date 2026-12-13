@@ -1,0 +1,18 @@
+{
+  "extends": "cpu-int8",
+  "name": "openhw-litex-fpga-int8",
+  "description": "LiteX/VexRiscv soft-core on an open FPGA flow with int8 kernels (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "LiteX SoC + VexRiscv on FPGA (e.g. ECP5, Artix-7)",
+  "precision": "int8",
+  "peak_tops": 0.05,
+  "max_model_mb": 16,
+  "max_rank": 6,
+  "power_budget_uw": 500000,
+  "memory_kb": 16384,
+  "clock_hz": 100000000,
+  "macs_per_cycle": 8,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Throughput depends on the chosen soft-core and DSP slices."
+}
