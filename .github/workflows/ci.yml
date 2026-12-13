@@ -23,6 +23,24 @@ jobs:
       - run: ruff check src tests
       - run: python -m unittest discover -s tests -v
 
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t edgefit:ci .
+      - name: Run hardened container and smoke test
+        run: |
+          docker run -d --name edgefit-ci -p 127.0.0.1:8000:8000 \
+            --read-only --tmpfs /tmp:size=1g --cap-drop ALL \
+            --security-opt no-new-privileges:true edgefit:ci
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/api/health
+          docker exec edgefit-ci python -c "import edgefit; print(edgefit.__version__)"
+          docker rm -f edgefit-ci
+
   security:
     runs-on: ubuntu-latest
     steps:
