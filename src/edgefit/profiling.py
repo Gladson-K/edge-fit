@@ -1,6 +1,8 @@
 """Run a model with ONNX Runtime and parse per-layer profiling information."""
 import json
 import os
+import shutil
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -122,6 +124,7 @@ def profile_model(
 
     so = ort.SessionOptions()
     so.enable_profiling = True
+    so.profile_file_prefix = str(Path(tempfile.gettempdir()) / "edgefit-profile")
     so.intra_op_num_threads = max(1, threads)
     so.inter_op_num_threads = 1
     prof_path = None
@@ -144,12 +147,17 @@ def profile_model(
     try:
         events = json.loads(Path(prof_path).read_text())
         node_durs, node_meta, session_init_ms = _parse_events(events)
-    finally:
-        if prof_path and not keep_profile:
+        if keep_profile:
             try:
-                os.remove(prof_path)
+                shutil.copy2(prof_path, Path.cwd() / Path(prof_path).name)
             except OSError:
                 pass
+    finally:
+        try:
+            if prof_path:
+                os.remove(prof_path)
+        except OSError:
+            pass
 
     sensitive = set(sensitive_ops or DEFAULT_SENSITIVE)
     layers = []

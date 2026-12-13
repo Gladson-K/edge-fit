@@ -25,7 +25,8 @@ def require_ort():
 def check_model(path) -> None:
     import onnx
     try:
-        onnx.checker.check_model(str(path))
+        model = onnx.load(str(path), load_external_data=False)
+        onnx.checker.check_model(model)
     except Exception as e:
         raise QuantError(f"Quantized model failed ONNX validation: {e}")
 

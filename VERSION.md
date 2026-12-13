@@ -16,6 +16,10 @@ The quantization subsystem carries its own maturity track (`0.1 → 2.0`) inside
   accuracy delta vs FP32, and text/JSON/Markdown reports.
 - `edgefit run` one-shot quantize + validate + profile pipeline.
 - `edgefit methods` and `edgefit hardware` discovery commands.
+- `edgefit serve`: local FastAPI web UI + JSON API with browser analysis, quantization, profiling,
+  layer hotspots and artifact downloads (`[web]` extra, OpenAPI at `/api/docs`).
+- `Dockerfile` + `docker-compose.yml`: non-root, read-only container with tmpfs jobs, cap-drop,
+  loopback-only published port, healthcheck.
 - Opt-in HTTPS model download with SHA-256 pinning, size cap, and SSRF/private-host rejection.
 - Accuracy validation metrics: min cosine, RMSE, per-output max-abs/cosine/SNR.
 - CI gates: `--fail-on-accuracy`, `--fail-on-latency`.
@@ -23,14 +27,18 @@ The quantization subsystem carries its own maturity track (`0.1 → 2.0`) inside
   Coral, Ethos-U, LiteX FPGA, open-FPGA int4, NEAT/Sky130, Raspberry Pi, BeagleBone, RISC-V Vector.
 - Profile schema v2: `extends`, `category`, `hardware`, `power_budget_uw`, `memory_kb`, `clock_hz`,
   `macs_per_cycle`, `supported_dtypes`, `verified`, `notes`.
-- Optional extras: `[quant]`, `[torch]`, `[tf]`, `[dev]`.
+- Optional extras: `[quant]`, `[web]`, `[torch]`, `[tf]`, `[dev]`.
 
 **Changed**
 - `targets` output includes profile category.
-- 59 automated tests; CI adds a quant job plus secret/deserialisation scans.
+- 70 automated tests; CI adds quant/web and Docker smoke jobs plus secret/deserialisation scans.
+- ONNX external-data loading is disabled for analysis and validation, and download redirects are
+  re-validated hop by hop.
 
 **Known limitations**
 - ONNX input only; PyTorch/TFLite import planned for quantizer 0.4.
+- The web server has no authentication. It binds to loopback by default; a non-loopback bind needs
+  `--allow-public`, and Docker Compose publishes the port only on `127.0.0.1`.
 - FP16 quantized models normally need a GPU/NPU provider; CPU execution may fail and is reported.
 - W8A16/W4A16/W16A16/FP8 depend on the ONNX Runtime version and may use `com.microsoft` QDQ ops.
 - Profiling is host CPU emulation, not target-silicon timing.
@@ -38,7 +46,8 @@ The quantization subsystem carries its own maturity track (`0.1 → 2.0`) inside
 - Random calibration is not accuracy evidence.
 
 ### Compatibility
-Python 3.9+ core; quantizer extras require a recent `onnxruntime` (verified with 1.32 on Python 3.12).
+Python 3.9+ core; quantizer extras require a recent `onnxruntime` (verified with 1.32 on Python 3.12);
+the web extra requires `fastapi`, `uvicorn` and `python-multipart`.
 Core deps: `onnx ≥ 1.14`, `numpy ≥ 1.23`, `onnxconverter-common` for FP16.
 
 ## Roadmap

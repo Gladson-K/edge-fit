@@ -19,9 +19,13 @@ classifiers = [
 
 [project.optional-dependencies]
 quant = ["onnxruntime>=1.17", "onnxconverter-common>=1.13"]
+web = ["fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9"]
 torch = ["torch>=2.0", "safetensors>=0.4", "onnxscript>=0.1"]
 tf = ["tensorflow>=2.14", "tf2onnx>=1.16"]
-dev = ["onnxruntime>=1.17", "onnxconverter-common>=1.13", "ruff>=0.4"]
+dev = [
+  "onnxruntime>=1.17", "onnxconverter-common>=1.13", "ruff>=0.4",
+  "fastapi>=0.110", "uvicorn>=0.27", "python-multipart>=0.0.9", "httpx>=0.27",
+]
 
 [project.scripts]
 edgefit = "edgefit.cli:entry"
@@ -30,7 +34,7 @@ edgefit = "edgefit.cli:entry"
 where = ["src"]
 
 [tool.setuptools.package-data]
-edgefit = ["profiles/*.json"]
+edgefit = ["profiles/*.json", "web/static/*"]
 
 [tool.ruff]
 line-length = 120

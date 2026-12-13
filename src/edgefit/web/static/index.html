@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>EdgeFit</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>EdgeFit</h1>
+      <p>Pre-flight analysis, quantization and profiling for ONNX edge models.</p>
+    </div>
+    <span class="pill" id="health">local · no telemetry</span>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Analyze</h2>
+        <p>Check ops, shapes, size and compute against a target profile.</p>
+      </div>
+      <form id="analyze-form" class="form">
+        <label class="drop" id="analyze-drop">
+          <input type="file" id="analyze-file" accept=".onnx" required>
+          <span class="drop-title">Drop an ONNX model or click to choose</span>
+          <span class="file-name" id="analyze-name">No file selected</span>
+        </label>
+        <div class="row">
+          <label class="field">Target
+            <select id="analyze-target"></select>
+          </label>
+          <button type="submit" id="analyze-button">Analyze</button>
+        </div>
+      </form>
+      <div id="analyze-status" class="status" hidden></div>
+      <div id="analyze-result" class="result"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Quantize &amp; profile</h2>
+        <p>Quantize, validate against FP32, run on ONNX Runtime and rank layer hotspots.</p>
+      </div>
+      <form id="run-form" class="form">
+        <label class="drop" id="run-drop">
+          <input type="file" id="run-file" accept=".onnx" required>
+          <span class="drop-title">Drop an ONNX model or click to choose</span>
+          <span class="file-name" id="run-name">No file selected</span>
+        </label>
+        <div class="grid">
+          <label class="field">Method
+            <select id="run-method"></select>
+          </label>
+          <label class="field">Target
+            <select id="run-target"></select>
+          </label>
+          <label class="field">Calibration
+            <select id="run-calib">
+              <option value="random">Synthetic random</option>
+              <option value="none">None</option>
+            </select>
+          </label>
+          <label class="field">Profiling
+            <select id="run-profile">
+              <option value="basic">Basic (3 runs)</option>
+              <option value="detailed">Detailed (10 runs)</option>
+              <option value="off">Off</option>
+            </select>
+          </label>
+          <label class="field">Samples
+            <input type="number" id="run-samples" min="2" max="32" value="8">
+          </label>
+        </div>
+        <button type="submit" id="run-button">Quantize &amp; profile</button>
+      </form>
+      <div id="run-status" class="status" hidden></div>
+      <div id="run-result" class="result"></div>
+    </section>
+  </main>
+
+  <footer>
+    Runs locally. Analysis uploads are deleted immediately; run artifacts expire after the server TTL.
+    Random calibration proves the pipeline works, not model quality.
+  </footer>
+  <noscript>This UI needs JavaScript. Use the <code>edgefit</code> CLI instead.</noscript>
+  <script src="/static/app.js"></script>
+</body>
+</html>

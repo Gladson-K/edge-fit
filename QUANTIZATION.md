@@ -66,6 +66,9 @@ edgefit methods            # only methods supported by the installed runtime
 edgefit methods --all      # include planned/experimental methods
 edgefit hardware --category openhw
 edgefit hardware --category openhw --json
+
+# Optional browser UI + JSON API (requires the [web] extra)
+edgefit serve
 ```
 
 Exit codes: `0` ok · `1` CI gate failed · `2` usage/model/dependency error.
@@ -167,6 +170,9 @@ unless `--keep-profile`.
 | `src/edgefit/report_profile.py` | text/JSON/Markdown profiling and quantization reports |
 | `src/edgefit/pipeline.py` | quantize → validate → profile orchestration |
 | `src/edgefit/wizard.py` | interactive menu |
+| `src/edgefit/web/app.py` | FastAPI backend: bounded uploads, TTL jobs, sanitized payloads |
+| `src/edgefit/web/static/` | dependency-free browser UI (HTML/CSS/JS) |
+| `Dockerfile`, `docker-compose.yml` | non-root, read-only container; loopback-only publish |
 | `src/edgefit/profiles/openhw-*.json` | open-hardware target profiles |
 | `tests/test_sources.py` | egress, hashing, SSRF, size limits |
 | `tests/test_quant.py` | registry, methods, accuracy, ONNX validation |
@@ -174,21 +180,56 @@ unless `--keep-profile`.
 | `tests/test_wizard.py` | scripted frontend flow |
 | `tests/test_cli_quant.py` | CLI + CI gates |
 | `tests/test_hardware.py` | profile schema, `extends`, open-hardware coverage |
+| `tests/test_web.py` | API, upload limits, sanitized payloads, artifact download |
 
 ## 8. Testing frontend and backend
 
-**Backend:** unit tests for the registry, calibration readers, metrics, and profile parsing; integration
-tests that quantize `cnn_static.onnx` with each supported method, run `onnx.checker`, execute with ORT,
-and assert accuracy (W8A8 cosine ≥ 0.99 on the demo CNN). Security tests cover hash mismatch, size caps,
-private-host rejection, HTTP rejection, unsafe-format rejection, and download cleanup.
+**Quantization backend:** unit tests for the registry, calibration readers, metrics, and profile parsing;
+integration tests that quantize `cnn_static.onnx` with each supported method, run `onnx.checker`, execute
+with ORT, and assert accuracy (W8A8 cosine ≥ 0.99 on the demo CNN). Security tests cover hash mismatch,
+size caps, private-host rejection, redirect rejection, HTTP rejection, unsafe-format rejection, and
+download cleanup.
 
-**Frontend:** scripted wizard transcripts, EOF/empty-input handling, capability-filtered menus, CLI exit
-codes, JSON/Markdown output, and CI gates (`--fail-on-accuracy`, `--fail-on-latency`).
+**CLI frontend:** scripted wizard transcripts, EOF/empty-input handling, capability-filtered menus, CLI
+exit codes, JSON/Markdown output, and CI gates (`--fail-on-accuracy`, `--fail-on-latency`).
 
-**CI:** core job on Python 3.9/3.11/3.12 (analysis only); quant job on Python 3.12 with `.[dev]`;
-secret scan; forbidden-deserialisation scan; dependency check and SBOM on release.
+**Web frontend + API:** TestClient coverage for health/discovery, analyze, quantize/profile, upload size
+limits, neutral filenames, non-ONNX rejection, unknown methods/targets, and artifact download. A Docker
+job builds the image and hits `/api/health` under a read-only root filesystem.
 
-## 9. Roadmap
+**CI:** core job on Python 3.9/3.11/3.12 (analysis only); quant/web job on Python 3.12 with `.[dev]`;
+Docker build + smoke; secret scan; forbidden-deserialisation scan; dependency check and SBOM on release.
+
+## 9. Web UI and API
+
+```bash
+pip install ".[web]"
+edgefit serve                 # loopback by default, http://127.0.0.1:8000
+docker compose up --build     # port published on 127.0.0.1 only
+```
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /` | browser UI |
+| `GET /api/health` | version, upload cap, job TTL |
+| `GET /api/targets`, `/api/methods`, `/api/hardware` | discovery (methods probe the runtime) |
+| `POST /api/analyze` | multipart `file` + `target` → scored report + Markdown |
+| `POST /api/run` | multipart `file`, `method`, `target`, `calib`, `samples`, `profile_level` → quant + accuracy + profile + artifacts |
+| `GET /api/jobs/{token}/{name}` | expiring artifact download |
+| `GET /api/docs` | OpenAPI UI |
+
+Controls: uploads are streamed with a hard cap (`EDGEFIT_WEB_MAX_UPLOAD_MB`, default 512 MiB); the
+server renames every upload to `model.onnx` and sanitises response paths; ONNX external data is
+disabled; calibration is random/none only (real data stays in the CLI); jobs live in
+`EDGEFIT_WEB_JOB_DIR` and are removed after `EDGEFIT_WEB_JOB_TTL_S`; concurrency is bounded by
+`EDGEFIT_WEB_MAX_CONCURRENT`. The API performs **no outbound network calls**; URL downloads remain a
+CLI-only, opt-in feature.
+
+The server is loopback-first and has **no authentication**. `--allow-public` is required to bind any
+other interface. The container runs as a non-root user with a read-only root filesystem, `tmpfs` jobs,
+`cap_drop: ALL` and `no-new-privileges`, and Compose publishes `127.0.0.1:8000` only.
+
+## 10. Roadmap
 
 | Quantizer | EdgeFit | Theme | Scope | Exit criteria |
 |---|---|---|---|---|
@@ -202,24 +243,30 @@ secret scan; forbidden-deserialisation scan; dependency check and SBOM on releas
 
 Current implementation delivers **0.1–0.3**. `0.4+` items are explicitly marked planned.
 
-## 10. Governance and security
+## 11. Governance and security
 
 EdgeFit is a new workspace repository and defaults to **Tier B**.
 
 - Egress denied by default. URL input requires `--allow-download`; HTTPS only; private/loopback/reserved
   hosts rejected; hard size cap (default 2 GiB); SHA-256 recorded and optionally pinned.
 - No `pickle.load`/`joblib.load`/`weights_only=False`; ONNX is parsed with `load_external_data=False`.
+- Redirects are re-validated hop by hop; a public URL cannot pivot to a private address or `http://`.
 - Quantized models are validated with `onnx.checker` before execution.
 - `torch.load` (when PyTorch import lands) must use `weights_only=True` or safetensors.
-- Reports carry no secrets or personal data; models stay local.
+- Web API: loopback by default, no auth, bounded uploads, neutral names, sanitized paths, expiring jobs,
+  no API egress; Docker runs non-root, read-only, capability-dropped. Do not bind publicly without a
+  reverse proxy that adds authentication.
+- Reports can contain model paths and node names; treat them as model metadata. The web API strips
+  server-side paths. Models stay local unless the user opts into a download.
 - Profiles are illustrative unless `verified: true`; no vendor-certification or safety claims.
 - SBOM, secret scan, and dependency review are required at release.
 
-## 11. Limitations
+## 12. Limitations
 
 - ONNX input is native; PyTorch/TFLite import is planned (0.4).
 - FP16 quantized models generally need a GPU/NPU provider; CPU execution may fail (reported, not hidden).
 - W8A16/W4A16/W16A16/FP8 require recent ONNX Runtime and may use `com.microsoft` QDQ ops.
 - Random calibration proves the pipeline works, not model quality; use real calibration data for gates.
 - Host profiling is not target-silicon timing; `openhw-*` numbers are estimates.
+- The web UI has no authentication or multi-user isolation; it is a local tool, not a shared service.
 - EdgeFit does not generate Verilog/RTL for the NEAT challenge.
