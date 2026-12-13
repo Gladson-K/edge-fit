@@ -1,6 +1,6 @@
 # EdgeFit Features
 
-Current release: **v1.0.0**. Status key: ✅ shipped · 🔜 planned.
+Current release: **1.1.0-dev (quantizer 0.3)**. Status key: ✅ shipped · 🔜 planned.
 
 ## Analysis
 
@@ -38,8 +38,41 @@ Scoring: start at 100; −12 per error, −4 per warning. Verdict: `blocked` (an
 | F-12 | Multi-target comparison (`compare`) | ✅ v1.0.0 |
 | F-13 | Vendor-verified profile packs | 🔜 v1.2 |
 | F-14 | Shared profile registry | 🔜 v2.0 |
+| F-15 | 14 open-hardware profiles (`openhw-*`) with power/memory/clock metadata | ✅ 1.1 |
+| F-16 | Profile schema v2: `extends`, `category`, `verified`, `power_budget_uw` | ✅ 1.1 |
+| F-17 | `edgefit hardware [--category openhw] [--json]` | ✅ 1.1 |
 
-> Built-in profiles are **illustrative**, not certified against any vendor SDK. Always confirm with your real toolchain.
+> Built-in profiles are **illustrative**, not certified against any vendor SDK. Open-hardware profiles are `verified: false`.
+
+## Quantization (quantizer 0.1–0.3)
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| Q-01 | Local model source with SHA-256, size cap, format detection | ✅ 0.1 | ONNX native |
+| Q-02 | Opt-in HTTPS download with hash pinning and SSRF guard | ✅ 0.1 | `--allow-download`, `--sha256` |
+| Q-03 | Method registry with runtime capability probing | ✅ 0.1 | `edgefit methods` |
+| Q-04 | FP32 passthrough, FP16 conversion | ✅ 0.1 | FP16 execution needs GPU/NPU |
+| Q-05 | W8A8 static QDQ + QOperator, W8A8 dynamic | ✅ 0.1 | default `w8a8` |
+| Q-06 | W8A16, W4A16, W4A8, W16A16, FP8 | ✅ 0.2 | experimental; requires recent ORT |
+| Q-07 | Mixed precision excluding fragile ops | ✅ 0.2 | profile-driven exclusions |
+| Q-08 | Calibration from random / `.npz` / directory | ✅ 0.2 | random is not accuracy evidence |
+| Q-09 | Accuracy validation vs FP32 (cosine, RMSE, SNR) | ✅ 0.1 | `--fail-on-accuracy` |
+| Q-10 | Interactive wizard menu | ✅ 0.2 | `edgefit wizard` |
+| Q-11 | Quantize + validate + profile pipeline | ✅ 0.3 | `edgefit run` |
+| Q-12 | SmoothQuant W8A8 | 🔜 0.4 | transformer activation smoothing |
+| Q-13 | PyTorch / safetensors / TFLite import | 🔜 0.4 | optional extras |
+
+## Execution profiling (quantizer 0.3)
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| P-01 | ONNX Runtime per-layer profiling | ✅ 0.3 | CPUExecutionProvider, 1 thread |
+| P-02 | Mean/p50-style layer latency, % of node time, params, provider | ✅ 0.3 | sorted hotspots |
+| P-03 | Input/output shapes per layer | ✅ 0.3 | from ORT profile args |
+| P-04 | Accuracy delta vs FP32 | ✅ 0.3 | `--reference` |
+| P-05 | Text / JSON / Markdown profile reports | ✅ 0.3 | `.profile.md`, `.profile.json` |
+| P-06 | CI gates: accuracy + host latency | ✅ 0.3 | `--fail-on-accuracy`, `--fail-on-latency` |
+| P-07 | Target-silicon profiling via vendor SDKs | 🔜 2.0 | host emulation today |
 
 ## Tooling and workflow
 
@@ -52,11 +85,13 @@ Scoring: start at 100; −12 per error, −4 per warning. Verdict: `blocked` (an
 | F-24 | Clear exit codes: 0 ok, 1 gate failed, 2 usage/model error | ✅ v1.0.0 |
 | F-25 | Official GitHub Action with PR comments | 🔜 v1.1 |
 | F-26 | Auto-rewrite fixes (e.g. decompose LayerNorm, GELU approximation) | 🔜 v1.2 |
-| F-27 | Quantization sensitivity analysis on calibration data | 🔜 v1.2 |
-| F-28 | TFLite / PyTorch export inputs | 🔜 v2.0 |
+| F-27 | Quantization sensitivity analysis on calibration data | ✅ 1.1 |
+| F-28 | TFLite / PyTorch export inputs | 🔜 2.0 |
+| F-29 | `quantize`, `profile`, `run`, `methods`, `hardware`, `wizard` subcommands | ✅ 1.1 |
 
 ## Quality
 
-- 17 automated tests (analyzer, rules, profiles, CLI, shape fixing, error paths).
-- Python ≥ 3.9; runtime dependencies: `onnx`, `numpy`.
-- CI workflow included (`.github/workflows/ci.yml`).
+- 59 automated tests (analysis, rules, profiles, CLI, shape fixing, sources/egress, quantization,
+  validation, profiling, wizard, hardware schema).
+- Python ≥ 3.9; core deps `onnx`, `numpy`; optional `[quant]` adds `onnxruntime`, `onnxconverter-common`.
+- CI workflow included (`.github/workflows/ci.yml`): core matrix + quant job + secret/deserialisation scan.

@@ -1,0 +1,18 @@
+{
+  "extends": "mcu",
+  "name": "openhw-riscv-int8",
+  "description": "Generic RISC-V RV32/RV64 microcontroller with int8 kernels (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "RISC-V RV32/RV64 MCU (e.g. SiFive E/G, ESP32-C3 class)",
+  "precision": "int8",
+  "peak_tops": 0.0002,
+  "max_model_mb": 1,
+  "max_rank": 4,
+  "power_budget_uw": 1000,
+  "memory_kb": 512,
+  "clock_hz": 320000000,
+  "macs_per_cycle": 1,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Confirm with the RISC-V toolchain and board memory map."
+}

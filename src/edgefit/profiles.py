@@ -1,6 +1,6 @@
 """Target profiles: JSON descriptions of what a deployment target supports."""
 import json
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import List
 
@@ -28,13 +28,33 @@ class Profile:
     warn_io_dtypes: List[str] = field(default_factory=list)
     supported_ops: List[str] = field(default_factory=list)
     fragile_ops: List[str] = field(default_factory=list)
+    # Open-hardware metadata (schema v2, all optional and backward compatible).
+    category: str = "generic"
+    hardware: str = ""
+    power_budget_uw: float = 0.0
+    memory_kb: float = 0.0
+    clock_hz: float = 0.0
+    macs_per_cycle: float = 0.0
+    supported_dtypes: List[str] = field(default_factory=list)
+    verified: bool = False
+    notes: str = ""
 
     @property
     def bytes_per_param(self) -> float:
         return PRECISION_BYTES[self.precision]
 
+    @property
+    def is_open_hardware(self) -> bool:
+        return self.category == "openhw"
+
 
 def _from_dict(d: dict, source: str) -> Profile:
+    d = dict(d)
+    parent = d.pop("extends", None)
+    if parent:
+        base = asdict(load_builtin(parent))
+        base.update(d)
+        d = base
     if "name" not in d:
         raise ProfileError(f"Profile {source}: missing 'name'")
     known = set(Profile.__dataclass_fields__)
@@ -70,3 +90,11 @@ def load_file(path) -> Profile:
         return _from_dict(json.loads(p.read_text()), str(p))
     except json.JSONDecodeError as e:
         raise ProfileError(f"Profile {path}: invalid JSON ({e})")
+
+
+def open_hardware_names() -> List[str]:
+    return [n for n in builtin_names() if load_builtin(n).is_open_hardware]
+
+
+def list_profiles() -> List[Profile]:
+    return [load_builtin(n) for n in builtin_names()]

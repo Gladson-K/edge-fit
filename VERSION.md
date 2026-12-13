@@ -1,36 +1,57 @@
 # Version
 
-## Current: 1.0.0 (2026-12-09)
+## Current: 1.1.0-dev (quantizer 0.3)
 
-First public release. Follows [Semantic Versioning](https://semver.org): breaking CLI/profile-schema changes
-bump MAJOR, new features MINOR, fixes PATCH. The profile JSON schema and rule codes (`EF###`) are public API.
+Follows [Semantic Versioning](https://semver.org): breaking CLI/profile-schema changes bump MAJOR,
+new features MINOR, fixes PATCH. The profile JSON schema and rule codes (`EF###`) are public API.
+The quantization subsystem carries its own maturity track (`0.1 → 2.0`) inside EdgeFit 1.x/2.x.
 
-### Release notes: 1.0.0
+### Release notes: 1.1.0-dev — quantization + profiling
 
 **Added**
-- `edgefit analyze` with text, JSON and Markdown reports and a 0-100 deployability score.
-- Ten deployability rules (EF001-EF010) with concrete fix suggestions.
-- Four built-in illustrative target profiles and custom JSON profiles.
-- `edgefit compare` for multi-target ranking.
-- `edgefit fix-shapes` to pin dynamic input shapes.
-- CI gating via `--fail-on` and `--fail-under`.
-- `edgefit demo` sample models; 17 automated tests; GitHub Actions CI.
+- `edgefit quantize` with a runtime capability registry: `fp32`, `fp16`, `w8a8`, `w8a8-op`,
+  `w8a8-dyn`, `w8a16`, `w4a16`, `w4a8`, `w16a16`, `fp8`, `mixed`, `qdq` (planned: `smoothquant`).
+- `edgefit wizard` interactive menu for source → target → method → calibration → validation → profiling.
+- `edgefit profile` with per-layer ONNX Runtime profiling, hotspot ranking, sensitive-op markers,
+  accuracy delta vs FP32, and text/JSON/Markdown reports.
+- `edgefit run` one-shot quantize + validate + profile pipeline.
+- `edgefit methods` and `edgefit hardware` discovery commands.
+- Opt-in HTTPS model download with SHA-256 pinning, size cap, and SSRF/private-host rejection.
+- Accuracy validation metrics: min cosine, RMSE, per-output max-abs/cosine/SNR.
+- CI gates: `--fail-on-accuracy`, `--fail-on-latency`.
+- 14 illustrative open-hardware profiles (`openhw-*`): RISC-V, ESP32, STM32, K210, GAP9 (int8/fp16),
+  Coral, Ethos-U, LiteX FPGA, open-FPGA int4, NEAT/Sky130, Raspberry Pi, BeagleBone, RISC-V Vector.
+- Profile schema v2: `extends`, `category`, `hardware`, `power_budget_uw`, `memory_kb`, `clock_hz`,
+  `macs_per_cycle`, `supported_dtypes`, `verified`, `notes`.
+- Optional extras: `[quant]`, `[torch]`, `[tf]`, `[dev]`.
+
+**Changed**
+- `targets` output includes profile category.
+- 59 automated tests; CI adds a quant job plus secret/deserialisation scans.
 
 **Known limitations**
-- ONNX input only.
-- Built-in profiles are illustrative and not vendor-certified.
-- Latency is a compute-bound lower bound (ignores memory bandwidth, layout, scheduling).
-- MACs counted for Conv, ConvTranspose, Gemm, MatMul only.
-- Op support is by op type; attribute- and shape-dependent support is not modeled yet.
+- ONNX input only; PyTorch/TFLite import planned for quantizer 0.4.
+- FP16 quantized models normally need a GPU/NPU provider; CPU execution may fail and is reported.
+- W8A16/W4A16/W16A16/FP8 depend on the ONNX Runtime version and may use `com.microsoft` QDQ ops.
+- Profiling is host CPU emulation, not target-silicon timing.
+- Open-hardware profiles are illustrative (`verified: false`); no vendor certification.
+- Random calibration is not accuracy evidence.
 
 ### Compatibility
-Python 3.9+; onnx ≥ 1.14; numpy ≥ 1.23. Tested on Python 3.12 with onnx 1.23.
+Python 3.9+ core; quantizer extras require a recent `onnxruntime` (verified with 1.32 on Python 3.12).
+Core deps: `onnx ≥ 1.14`, `numpy ≥ 1.23`, `onnxconverter-common` for FP16.
 
 ## Roadmap
 
 | Version | Theme | Planned |
 |---|---|---|
-| 1.1 | CI integration | GitHub Action + PR comment, SARIF output, attribute-aware op rules |
-| 1.2 | Fix and accuracy | Auto-rewrite for common patterns, quantization sensitivity on calibration data, vendor-verified profile packs |
-| 1.3 | Benchmarking | Harness comparing predictions to real toolchain outcomes; memory-bandwidth-aware latency |
-| 2.0 | Ecosystem | Shared profile registry, TFLite/PyTorch inputs, team dashboard |
+| 1.1 | Quantize + profile | Quantizer 0.1–0.3, open-hardware profiles, wizard, layer profiling |
+| 1.2 | Import + accuracy | PyTorch/safetensors/TFLite import, SmoothQuant, calibration cache |
+| 1.3 | Workflow | Multi-method comparison, batch mode, SARIF, benchmark harness |
+| 2.0 | Stable | Frozen schema/CLI, security/privacy review, SBOM, vendor-verified packs |
+| 3.0 | Ecosystem | Shared profile registry, device/simulator backends, plugin API, dashboard |
+
+### Quantizer maturity track
+
+`0.1` foundation → `0.2` menu + precision variants → `0.3` profiling → `0.4` import + SmoothQuant →
+`0.5` workflow → `1.0` stable → `2.0` ecosystem. See [QUANTIZATION.md](QUANTIZATION.md).
