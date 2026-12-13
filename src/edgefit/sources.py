@@ -103,6 +103,23 @@ def _safe_filename(url: str) -> str:
     return name or "model.onnx"
 
 
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Re-validate every redirect hop so a public URL cannot pivot to a private host."""
+
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        parsed = urllib.parse.urlparse(newurl)
+        if parsed.scheme != "https":
+            raise SourceError("Refusing redirect to a non-https URL")
+        _reject_private_host(parsed.hostname or "")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _opener():
+    return urllib.request.build_opener(_SafeRedirectHandler())
+
+
 def _download(url: str, dest: Path, max_bytes: int, timeout: float = 30.0) -> int:
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
@@ -111,7 +128,7 @@ def _download(url: str, dest: Path, max_bytes: int, timeout: float = 30.0) -> in
     req = urllib.request.Request(url, headers={"User-Agent": "edgefit/quantizer"})
     total = 0
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with _opener().open(req, timeout=timeout) as resp:
             declared = resp.headers.get("Content-Length")
             if declared and int(declared) > max_bytes:
                 raise SourceError(f"Download exceeds max size ({declared} > {max_bytes} bytes)")

@@ -88,10 +88,25 @@ Scoring: start at 100; −12 per error, −4 per warning. Verdict: `blocked` (an
 | F-27 | Quantization sensitivity analysis on calibration data | ✅ 1.1 |
 | F-28 | TFLite / PyTorch export inputs | 🔜 2.0 |
 | F-29 | `quantize`, `profile`, `run`, `methods`, `hardware`, `wizard` subcommands | ✅ 1.1 |
+| F-30 | `serve`: local web UI + JSON API (`[web]` extra) | ✅ 1.1 |
+
+## Web UI and API (1.1)
+
+| ID | Feature | Status | Notes |
+|---|---|---|---|
+| W-01 | Browser analysis with findings, score and Markdown download | ✅ 1.1 | Vanilla JS, no CDN |
+| W-02 | Browser quantize + validate + profile with layer table and artifact links | ✅ 1.1 | Same pipeline as CLI |
+| W-03 | `POST /api/analyze`, `POST /api/run`, `GET /api/jobs/{token}/{name}` | ✅ 1.1 | OpenAPI at `/api/docs` |
+| W-04 | Discovery endpoints for targets, methods and open-hardware profiles | ✅ 1.1 | Capability-filtered methods |
+| W-05 | Bounded uploads, neutral names, external-data disabled, TTL cleanup | ✅ 1.1 | No API egress |
+| W-06 | Docker image + Compose (non-root, read-only, tmpfs, cap-drop) | ✅ 1.1 | Port published on loopback |
+| W-07 | Authentication / multi-user isolation | 🔜 2.0 | Server is loopback-only today |
 
 ## Quality
 
-- 59 automated tests (analysis, rules, profiles, CLI, shape fixing, sources/egress, quantization,
-  validation, profiling, wizard, hardware schema).
-- Python ≥ 3.9; core deps `onnx`, `numpy`; optional `[quant]` adds `onnxruntime`, `onnxconverter-common`.
-- CI workflow included (`.github/workflows/ci.yml`): core matrix + quant job + secret/deserialisation scan.
+- 70 automated tests (analysis, rules, profiles, CLI, shape fixing, sources/egress, quantization,
+  validation, profiling, wizard, hardware schema, web API and artifact downloads).
+- Python ≥ 3.9; core deps `onnx`, `numpy`; optional `[quant]` adds `onnxruntime`, `onnxconverter-common`;
+  optional `[web]` adds `fastapi`, `uvicorn`, `python-multipart`.
+- CI workflow included (`.github/workflows/ci.yml`): core matrix, quant/web job, Docker build/smoke,
+  secret scan and unsafe-deserialisation scan.

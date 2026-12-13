@@ -229,6 +229,24 @@ def cmd_hardware(args) -> int:
     return 0
 
 
+def cmd_serve(args) -> int:
+    try:
+        from .web.app import serve
+    except ImportError as e:
+        raise ModelError("The web UI requires: pip install 'edgefit[web]'") from e
+    loopback = {"127.0.0.1", "localhost", "::1"}
+    if args.host not in loopback and not args.allow_public:
+        raise ModelError(
+            "Refusing to bind a non-loopback address without --allow-public; "
+            "this server has no authentication"
+        )
+    try:
+        serve(host=args.host, port=args.port, log_level=args.log_level)
+    except RuntimeError as e:
+        raise ModelError(str(e)) from e
+    return 0
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="edgefit", description="Pre-flight deployability analysis and quantization for edge AI models.")
     p.add_argument("--version", action="version", version=f"edgefit {__version__}")
@@ -325,6 +343,13 @@ def build_parser():
     w = sub.add_parser("wizard", help="interactive menu for quantize + profile")
     w.add_argument("--output-dir", help="directory for model and reports")
     w.set_defaults(fn=lambda a: run_wizard(output_dir=a.output_dir))
+
+    s = sub.add_parser("serve", help="run the local web UI + JSON API")
+    s.add_argument("--host", default="127.0.0.1", help="bind address (loopback by default)")
+    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--allow-public", action="store_true", help="allow a non-loopback bind (no auth!)")
+    s.add_argument("--log-level", default="info", choices=["critical", "error", "warning", "info", "debug", "trace"])
+    s.set_defaults(fn=cmd_serve)
     return p
 
 

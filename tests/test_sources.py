@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from edgefit.sources import SourceError, detect_kind, resolve_source
+from edgefit.sources import SourceError, _SafeRedirectHandler, detect_kind, resolve_source
 
 
 class FakeResponse:
@@ -22,6 +22,14 @@ class FakeResponse:
 
     def __exit__(self, *exc):
         return False
+
+
+class FakeOpener:
+    def __init__(self, response):
+        self.response = response
+
+    def open(self, req, timeout=None):
+        return self.response
 
 
 PUBLIC = [(2, 1, 6, "", ("93.184.216.34", 0))]
@@ -75,7 +83,7 @@ class TestSources(unittest.TestCase):
     def test_download_with_pinned_hash(self):
         cache = self.dir / "cache"
         with patch("socket.getaddrinfo", return_value=PUBLIC), patch(
-            "urllib.request.urlopen", return_value=FakeResponse(self.data)
+            "edgefit.sources._opener", return_value=FakeOpener(FakeResponse(self.data))
         ):
             src = resolve_source(
                 "https://example.test/model.onnx",
@@ -90,7 +98,7 @@ class TestSources(unittest.TestCase):
     def test_download_hash_mismatch_removes_file(self):
         cache = self.dir / "cache"
         with patch("socket.getaddrinfo", return_value=PUBLIC), patch(
-            "urllib.request.urlopen", return_value=FakeResponse(self.data)
+            "edgefit.sources._opener", return_value=FakeOpener(FakeResponse(self.data))
         ):
             with self.assertRaises(SourceError):
                 resolve_source(
@@ -100,6 +108,18 @@ class TestSources(unittest.TestCase):
                     cache_dir=str(cache),
                 )
         self.assertFalse((cache / "model.onnx").exists())
+
+    def test_redirect_to_private_host_rejected(self):
+        handler = _SafeRedirectHandler()
+        with patch("socket.getaddrinfo", return_value=[(2, 1, 6, "", ("127.0.0.1", 0))]):
+            with self.assertRaises(SourceError):
+                handler.redirect_request(None, None, 302, "Found", {}, "https://127.0.0.1/model.onnx")
+
+    def test_redirect_to_http_rejected(self):
+        with self.assertRaises(SourceError):
+            _SafeRedirectHandler().redirect_request(
+                None, None, 302, "Found", {}, "http://example.test/model.onnx"
+            )
 
     def test_detect_kind(self):
         self.assertEqual(detect_kind(self.model), "onnx")
