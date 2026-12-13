@@ -88,7 +88,8 @@ def load_model(path):
     if not p.is_file():
         raise ModelError(f"File not found: {path}")
     try:
-        return onnx.load(str(p)), p.stat().st_size
+        # Never follow external-data pointers from untrusted models.
+        return onnx.load(str(p), load_external_data=False), p.stat().st_size
     except Exception as e:
         raise ModelError(f"Could not parse '{path}' as ONNX: {e}")
 

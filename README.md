@@ -22,6 +22,7 @@ Findings (5):
 ```bash
 pip install .                 # core analyzer (Python 3.9+)
 pip install ".[quant]"        # quantizer + profiler (onnxruntime)
+pip install ".[web]"          # optional local web UI/API (FastAPI)
 edgefit --version
 ```
 
@@ -57,6 +58,26 @@ Methods: `fp32`, `fp16`, `w8a8`, `w8a8-op`, `w8a8-dyn`, `w8a16`, `w4a16`, `w4a8`
 
 Model sources: local ONNX today; opt-in HTTPS with `--allow-download --sha256 <hex>`.
 PyTorch/TFLite import is planned.
+
+## Web UI and API (optional)
+
+```bash
+pip install ".[web]"
+edgefit serve                       # http://127.0.0.1:8000
+
+# or with Docker (published on loopback only)
+docker compose up --build
+```
+
+The UI runs analysis, quantization and profiling in the browser. The API is documented at
+`/api/docs` and exposes `/api/analyze`, `/api/run`, `/api/jobs/{token}/{name}`,
+`/api/targets`, `/api/methods`, `/api/hardware` and `/api/health`.
+
+Security defaults: loopback bind, no outbound network calls from the API, bounded uploads
+(`EDGEFIT_WEB_MAX_UPLOAD_MB`, default 512 MiB), neutral output names, ONNX external data disabled,
+and temporary artifacts that expire (`EDGEFIT_WEB_JOB_TTL_S`, default 1 h). The server has **no
+authentication**; `--allow-public` is required for a non-loopback bind. Docker Compose publishes the
+port only on `127.0.0.1`. URL downloads stay CLI-only (`--allow-download`).
 
 ## Use in CI
 
