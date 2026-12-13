@@ -1,0 +1,18 @@
+{
+  "extends": "mcu",
+  "name": "openhw-stm32-int8",
+  "description": "STM32H7 Cortex-M7 class MCU with CMSIS-NN int8 kernels (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "ST STM32H7 (Cortex-M7, 1 MB RAM)",
+  "precision": "int8",
+  "peak_tops": 0.0003,
+  "max_model_mb": 2,
+  "max_rank": 4,
+  "power_budget_uw": 300000,
+  "memory_kb": 1024,
+  "clock_hz": 480000000,
+  "macs_per_cycle": 1,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Confirm with STM32Cube.AI and CMSIS-NN."
+}
