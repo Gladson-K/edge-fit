@@ -1,0 +1,47 @@
+{
+  "name": "mcu",
+  "utilization": 0.3,
+  "min_opset": 11,
+  "max_opset": 21,
+  "max_rank": 4,
+  "description": "Microcontroller-class target (TinyML): tiny memory, minimal op set (illustrative).",
+  "precision": "int8",
+  "peak_tops": 0.0005,
+  "max_model_mb": 2,
+  "allow_dynamic_shapes": false,
+  "unsupported_dtypes": [
+    "DOUBLE",
+    "COMPLEX64",
+    "COMPLEX128",
+    "FLOAT16"
+  ],
+  "warn_io_dtypes": [
+    "INT64"
+  ],
+  "supported_ops": [
+    "Add",
+    "AveragePool",
+    "BatchNormalization",
+    "Cast",
+    "Clip",
+    "Concat",
+    "Constant",
+    "Conv",
+    "Flatten",
+    "Gemm",
+    "GlobalAveragePool",
+    "Identity",
+    "MaxPool",
+    "Mul",
+    "Pad",
+    "Relu",
+    "Reshape",
+    "Softmax",
+    "Squeeze",
+    "Transpose",
+    "Unsqueeze"
+  ],
+  "fragile_ops": [
+    "Softmax"
+  ]
+}
