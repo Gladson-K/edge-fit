@@ -1,0 +1,18 @@
+{
+  "extends": "npu-fp16",
+  "name": "openhw-gap9-fp16",
+  "description": "GreenWaves GAP9 PULP cluster using fp16 vector paths (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "GreenWaves GAP9 (RV32 cluster, fp16 vector)",
+  "precision": "fp16",
+  "peak_tops": 0.15,
+  "max_model_mb": 1.5,
+  "max_rank": 4,
+  "power_budget_uw": 2000,
+  "memory_kb": 1536,
+  "clock_hz": 370000000,
+  "macs_per_cycle": 16,
+  "supported_dtypes": ["float16", "float32", "int8", "int16"],
+  "verified": false,
+  "notes": "Estimate only. FP16 support depends on the selected kernel library."
+}

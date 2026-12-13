@@ -1,0 +1,20 @@
+{
+  "extends": "mcu",
+  "name": "openhw-ethos-u-int8",
+  "description": "Arm Ethos-U55/U65 microNPU with the open-source Ethos-U toolchain (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "Arm Ethos-U55 / Ethos-U65 microNPU",
+  "precision": "int8",
+  "peak_tops": 0.5,
+  "max_model_mb": 1,
+  "max_rank": 4,
+  "power_budget_uw": 1000,
+  "memory_kb": 1024,
+  "clock_hz": 200000000,
+  "macs_per_cycle": 256,
+  "supported_dtypes": ["int8", "int16", "int32"],
+  "supported_ops": ["Add", "AveragePool", "Concat", "Conv", "DepthwiseConv", "FullyConnected", "HardSwish", "MaxPool", "Mul", "Relu", "Reshape", "Softmax", "Split", "Squeeze", "Transpose", "Unsqueeze"],
+  "fragile_ops": ["Softmax"],
+  "verified": false,
+  "notes": "Estimate only. Vela performs the real op-fusion and memory planning."
+}

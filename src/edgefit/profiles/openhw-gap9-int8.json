@@ -1,0 +1,18 @@
+{
+  "extends": "npu-int8",
+  "name": "openhw-gap9-int8",
+  "description": "GreenWaves GAP9 PULP RISC-V cluster with NE16 int8 accelerator (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "GreenWaves GAP9 (9x RV32 + NE16, 1.5 MB L2)",
+  "precision": "int8",
+  "peak_tops": 0.3,
+  "max_model_mb": 1.5,
+  "max_rank": 4,
+  "power_budget_uw": 1000,
+  "memory_kb": 1536,
+  "clock_hz": 370000000,
+  "macs_per_cycle": 32,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. Confirm with the GAP SDK / NN tool."
+}

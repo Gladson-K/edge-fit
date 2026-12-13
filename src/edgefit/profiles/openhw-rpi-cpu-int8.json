@@ -1,0 +1,18 @@
+{
+  "extends": "cpu-int8",
+  "name": "openhw-rpi-cpu-int8",
+  "description": "Raspberry Pi 4/5 ARM CPU with int8 kernels and a full Linux runtime (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "Raspberry Pi 4/5 (Cortex-A72/A76, 4-8 GB RAM)",
+  "precision": "int8",
+  "peak_tops": 0.05,
+  "max_model_mb": 4096,
+  "max_rank": 8,
+  "power_budget_uw": 5000000,
+  "memory_kb": 4194304,
+  "clock_hz": 1500000000,
+  "macs_per_cycle": 8,
+  "supported_dtypes": ["int8", "int16", "int32", "float16", "float32"],
+  "verified": false,
+  "notes": "Estimate only. NEON dot-product support depends on the SoC revision."
+}

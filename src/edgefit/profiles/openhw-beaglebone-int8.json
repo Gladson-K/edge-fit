@@ -1,0 +1,18 @@
+{
+  "extends": "cpu-int8",
+  "name": "openhw-beaglebone-int8",
+  "description": "BeagleBone AI-64 class open board with CPU/DSP int8 paths (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "BeagleBone AI-64 (TI TDA4VM, Cortex-A72 + C7x DSP)",
+  "precision": "int8",
+  "peak_tops": 0.1,
+  "max_model_mb": 4096,
+  "max_rank": 8,
+  "power_budget_uw": 5000000,
+  "memory_kb": 4194304,
+  "clock_hz": 2000000000,
+  "macs_per_cycle": 16,
+  "supported_dtypes": ["int8", "int16", "int32", "float32"],
+  "verified": false,
+  "notes": "Estimate only. The DSP/accelerator path needs TI's toolchain."
+}

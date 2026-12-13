@@ -1,0 +1,20 @@
+{
+  "extends": "mcu",
+  "name": "openhw-neat-sky130",
+  "description": "NEAT open-hardware challenge envelope: 10 uW digital decoder on SkyWater 130 nm (illustrative, not silicon-verified).",
+  "category": "openhw",
+  "hardware": "NEAT challenge / SkyWater 130 nm digital circuit",
+  "precision": "int8",
+  "peak_tops": 0.000001,
+  "max_model_mb": 0.01,
+  "max_rank": 3,
+  "power_budget_uw": 10,
+  "memory_kb": 16,
+  "clock_hz": 1000000,
+  "macs_per_cycle": 1,
+  "supported_dtypes": ["int8", "int16", "int32"],
+  "supported_ops": ["Add", "Conv", "Flatten", "Gemm", "MatMul", "Mul", "Relu", "Reshape", "Squeeze", "Unsqueeze"],
+  "fragile_ops": ["Softmax"],
+  "verified": false,
+  "notes": "EdgeFit does not generate Verilog. This profile is a constraint estimate only; the NEAT flow is authoritative."
+}
